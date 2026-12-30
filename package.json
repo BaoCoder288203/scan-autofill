@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Hotel Assistant V2 · Fragma UI · Quét QR và kiểm thử form trên localhost",
+  "description": "Hotel Assistant V3 · Fragma UI · Tripadvisor",
   "engines": {
     "node": ">=20.0.0"
   },
@@ -13,7 +13,9 @@
     "dev:mobile": "npm --prefix apps/mobile start",
     "build:scanner": "vite build --config apps/scanner/vite.config.ts",
     "build:lab": "vite build --config apps/lab/vite.config.ts",
-    "build": "npm run build:scanner && npm run build:lab",
+    "build": "npm run build:scanner",
+    "build:qa": "npm run build && npm run build:lab",
+    "test:bridge": "playwright test tests/e2e/webBridge.spec.ts",
     "preview:scanner": "vite preview --config apps/scanner/vite.config.ts --host 127.0.0.1 --port 4173 --strictPort",
     "preview:lab": "node apps/lab/server/static-server.mjs",
     "lint": "eslint .",

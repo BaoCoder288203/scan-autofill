@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+vi.mock("expo-file-system", () => ({ File: class {}, Paths: {} }));
 
 vi.mock('react-native', () => ({
   AccessibilityInfo: { isReduceMotionEnabled: async () => false },
@@ -346,7 +347,7 @@ describe('TripadvisorReviewModule V2 Full Restore (01-04 & A-D)', () => {
         formValid: true,
         sessionAuthenticated: true,
       })
-    ).toBe(true);
+    ).toBe(false);
 
     expect(
       canDispatchUniqueSubmit({
@@ -432,6 +433,7 @@ describe('TripadvisorReviewModule V2 Full Restore (01-04 & A-D)', () => {
     expect(() => new Function(classifyJs)).not.toThrow();
 
     const fillJs = buildFillAndSubmitScript({
+      accountId: 'acct-A',
       scanId: 'scan-1',
       checkAttemptId: 'chk-2',
       submitAttemptId: 'sub-1',
