@@ -1,0 +1,92 @@
+{
+  "sourceSha256": "0e8e46e19c048866cf0f139a8ca897974965365103675fea042ed73ac18f7391",
+  "sanitized": true,
+  "formAction": null,
+  "externalAssetsRemoved": true,
+  "externalLinksRemoved": true,
+  "fields": {
+    "rating": {
+      "name": "traveler-rating",
+      "count": 5,
+      "options": [
+        {
+          "value": 1,
+          "ariaLabel": "1 trên 5 bong bóng"
+        },
+        {
+          "value": 2,
+          "ariaLabel": "2 trên 5 bong bóng"
+        },
+        {
+          "value": 3,
+          "ariaLabel": "3 trên 5 bong bóng"
+        },
+        {
+          "value": 4,
+          "ariaLabel": "4 trên 5 bong bóng"
+        },
+        {
+          "value": 5,
+          "ariaLabel": "5 trên 5 bong bóng"
+        }
+      ]
+    },
+    "travelDate": {
+      "automation": "travel-date-trigger",
+      "ariaLabel": "Bạn đi khi nào?: Tháng 12 2026"
+    },
+    "tripType": {
+      "count": 5,
+      "options": [
+        {
+          "value": "BUSINESS",
+          "automation": "trip-type-BUSINESS"
+        },
+        {
+          "value": "COUPLES",
+          "automation": "trip-type-COUPLES"
+        },
+        {
+          "value": "FAMILY",
+          "automation": "trip-type-FAMILY"
+        },
+        {
+          "value": "FRIENDS",
+          "automation": "trip-type-FRIENDS"
+        },
+        {
+          "value": "SOLO",
+          "automation": "trip-type-SOLO"
+        }
+      ]
+    },
+    "reviewText": {
+      "id": "review-text",
+      "minLength": 25,
+      "rows": 5,
+      "placeholder": "Chia sẻ trải nghiệm của bạn…"
+    },
+    "reviewTitle": {
+      "id": "review-title",
+      "maxLength": 120,
+      "placeholder": "Cung cấp thông tin về trải nghiệm của bạn"
+    },
+    "photos": {
+      "multiple": true,
+      "accept": [
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".png"
+      ]
+    },
+    "terms": {
+      "value": "termsAccepted",
+      "required": true
+    },
+    "submit": {
+      "automation": "submit",
+      "label": "Gửi đánh giá"
+    }
+  }
+}

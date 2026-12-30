@@ -1,0 +1,61 @@
+/*
+ * Adapted from Fragma UI (https://github.com/minh-kendo25/Fragma-UI)
+ * Commit: f13d59fa2b97dec2d01085c5b13b59404b5c4be0
+ * License: MIT License — Copyright (c) 2026 Fragma UI contributors
+ */
+:root {
+  /* Màu nền & chữ */
+  --ha-bg: #f6f8f6;
+  --ha-glow: #d7f1e7;
+  --ha-surface: #ffffff;
+  --ha-ink: #102c2a;
+  --ha-ink-muted: #48605b;
+  --ha-cta: #08634f;
+  --ha-cta-hover: #064e3e;
+  --ha-cta-ink: #ffffff;
+  --ha-danger: #b42318;
+  --ha-danger-bg: #fef3f2;
+  --ha-lab-bg: #fff1d6;
+  --ha-lab-ink: #723a08;
+
+  /* Soft Glass & Liquid Glass */
+  --ha-glass-bg: rgba(255, 255, 255, 0.78);
+  --ha-glass-fallback: #ffffff;
+  --ha-glass-border: rgba(255, 255, 255, 0.92);
+  --ha-glass-line: rgba(16, 44, 42, 0.08);
+  --ha-glass-blur: 16px;
+  --ha-glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(16, 44, 42, 0.04),
+    0 8px 24px -6px rgba(16, 44, 42, 0.12),
+    0 2px 6px rgba(16, 44, 42, 0.06);
+
+  /* Dock tối trên camera */
+  --ha-cam-dock-bg: rgba(12, 24, 22, 0.82);
+  --ha-cam-dock-fallback: #102c2a;
+  --ha-cam-dock-border: rgba(255, 255, 255, 0.18);
+
+  /* Bo góc */
+  --ha-radius-frame: 24px;
+  --ha-radius-input: 14px;
+  --ha-radius-pill: 999px;
+
+  /* Khoảng cách */
+  --ha-space-1: 4px;
+  --ha-space-2: 8px;
+  --ha-space-3: 12px;
+  --ha-space-4: 16px;
+  --ha-space-6: 24px;
+  --ha-space-8: 32px;
+  --ha-space-12: 48px;
+
+  /* Chuyển động */
+  --ha-dur-press: 120ms;
+  --ha-dur-panel: 220ms;
+  --ha-dur-lens: 320ms;
+  --ha-ease-spring: cubic-bezier(0.25, 1.32, 0.35, 1);
+  --ha-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Typography */
+  --ha-font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}

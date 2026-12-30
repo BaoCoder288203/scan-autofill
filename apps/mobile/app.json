@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Hotel Assistant",
+    "slug": "hotel-assistant-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Cho phép Hotel Assistant sử dụng camera để quét mã QR khách sạn."
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.hotelassistant.qr"
+    },
+    "android": {
+      "package": "com.hotelassistant.qr",
+      "permissions": ["CAMERA"]
+    }
+  }
+}

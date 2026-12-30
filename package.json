@@ -1,0 +1,58 @@
+{
+  "name": "hotel-assistant-scan-autofill",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hotel Assistant V2 · Fragma UI · Quét QR và kiểm thử form trên localhost",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev:scanner": "vite --config apps/scanner/vite.config.ts",
+    "dev:lab": "vite --config apps/lab/vite.config.ts",
+    "dev:mobile": "npm --prefix apps/mobile start",
+    "build:scanner": "vite build --config apps/scanner/vite.config.ts",
+    "build:lab": "vite build --config apps/lab/vite.config.ts",
+    "build": "npm run build:scanner && npm run build:lab",
+    "preview:scanner": "vite preview --config apps/scanner/vite.config.ts --host 127.0.0.1 --port 4173 --strictPort",
+    "preview:lab": "node apps/lab/server/static-server.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:batch": "playwright test tests/e2e/lab.spec.ts -g \"L04\"",
+    "check:isolation": "node scripts/check-bundle-isolation.mjs",
+    "extract:fixture": "node scripts/extract-raw-form.mjs Hotel-Assistant-QR-Fragma-UI-V2.md && node scripts/build-safe-fixture.mjs",
+    "generate:qr": "node scripts/generate-sample-qr.mjs"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.2.5",
+    "html5-qrcode": "^2.3.8",
+    "lucide-react": "^0.487.0",
+    "qrcode.react": "^4.2.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@playwright/test": "^1.51.1",
+    "@tailwindcss/vite": "^4.0.14",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.12",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.22.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^16.0.0",
+    "jsdom": "^26.0.0",
+    "parse5": "^8.1.1",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^4.0.14",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vite": "^6.2.2",
+    "vitest": "^3.0.9"
+  }
+}
