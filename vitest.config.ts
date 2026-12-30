@@ -8,6 +8,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RN_SHIM_IDS = new Set([
   'react-native',
   'expo-camera',
+  'expo-file-system',
   'expo-status-bar',
   'react-native-webview',
   'react-native-svg',

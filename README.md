@@ -1,4 +1,6 @@
-# Hotel Assistant V2 · Fragma UI
+# Hotel Assistant V3 · Fragma UI
+
+**Dùng `npm run dev:mobile` trên Android/iOS để kiểm tra Tripadvisor.** Đọc [quy trình V3 và giới hạn kiểm thử](docs/v3.md) trước khi chạy. Báo cáo QA V2 chỉ mô tả các bản cũ.
 
 Dự án gồm các thành phần:
 
@@ -9,7 +11,8 @@ Dự án gồm các thành phần:
 ### Chạy trên điện thoại Android qua cáp USB (Expo Go SDK 58)
 
 ```bash
-npm --prefix apps/mobile install --legacy-peer-deps
+npm ci
+npm ci --prefix apps/mobile
 npm run dev:mobile
 ```
 
@@ -33,8 +36,8 @@ adb shell am start -a android.intent.action.VIEW -d "exp://127.0.0.1:8081" host.
 
 ```bash
 npm ci
-npm run extract:fixture
-npm run generate:qr
+npm ci --prefix apps/mobile
+npm run build:qa
 ```
 
 Cài trình duyệt kiểm thử Playwright (khi cần):
@@ -53,43 +56,17 @@ npx playwright install chromium
 | `npm run dev:lab` | Chạy dev server cho Local Lab (`127.0.0.1:4174`) |
 | `npm run build:scanner` | Build production độc lập cho Scanner (`apps/scanner/dist`) |
 | `npm run build:lab` | Build tĩnh cho Local Lab (`apps/lab/dist`) |
-| `npm run build` | Build cả hai ứng dụng |
+| `npm run build` | Build web scanner, loại Lab khỏi build thường |
+| `npm run build:qa` | Build cả Scanner và Lab để chạy E2E |
 | `npm run preview:lab` | Phục vụ bản build Lab qua server loopback có CSP (`http://127.0.0.1:4174`) |
 | `npm run check:isolation` | Kiểm tra cô lập bundle Scanner và đảm bảo không có raw HTML trong `public/`/`dist/` |
 | `npm run lint` | Chạy ESLint |
 | `npm run typecheck` | Chạy `tsc --noEmit` (strict) |
 | `npm test` | Chạy unit tests bằng Vitest |
-| `npm run test:e2e` | Chạy Playwright E2E tests (Scanner + Lab + 300-run batch) |
+| `npm run test:e2e` | Chạy Playwright E2E tests (Scanner, Lab và script WebView trên HTML cục bộ) |
 | `npm run test:batch` | Chạy riêng Playwright batch test (`L04`) |
 
-## Mở Local Lab trên `127.0.0.1:4174`
-
-```bash
-npm run build:lab
-npm run preview:lab
-```
-
-Truy cập `http://127.0.0.1:4174`. Server chỉ chấp nhận kết nối loopback (`127.0.0.1` / `localhost`) và áp dụng CSP nghiêm ngặt (`connect-src 'none'`, `form-action 'none'`, `frame-ancestors 'none'`).
-
-## Chạy không cần webcam (dùng QR mẫu)
-
-- **Local Lab:** Nhấn nút **Dùng QR mẫu** ngay trên màn hình chính. Ứng dụng tự tạo PNG QR mẫu (`Eden Star Saigon Hotel`, `g293925`, `d3673303`) và giải mã qua **bộ đọc QR thực tế** (`html5-qrcode` + parser).
-- **Scanner:** Nhấn **Nạp ảnh QR** và chọn tệp `fixtures/safe/sample-hotel-qr.png` (có sẵn sau khi chạy `npm run generate:qr`).
-
-## Chỉnh seed, chạy batch và kiểm tra biên nhận
-
-1. Sau khi xác nhận khách sạn, nhấn **Mở form mô phỏng**.
-2. Trong bảng **Công cụ kiểm thử** (cột phải trên desktop, nút **Công cụ** mở bottom sheet trên mobile):
-   - Tab **Tạo mẫu**: chỉnh `Seed` (mặc định `hotel-lab-v2`), `Index`, `Tháng tham chiếu`, `Delay giả lập (ms)`, chế độ xếp hạng (`4–5 sao` / `1–5 sao`) hoặc preset dữ liệu lỗi.
-   - Nhấn **Tạo mẫu khác** → **Điền thử** → tick xác nhận → **Gửi đánh giá · Mô phỏng**, hoặc nhấn **Chạy toàn bộ (1 lượt)**.
-   - Tab **Batch**: chọn `10 / 100 / 300` lượt, đặt `Delay giả lập (ms) = 0` nếu muốn chạy nhanh, rồi nhấn **Chạy batch**.
-   - Tab **Lịch sử**: xem thống kê batch độc lập (ví dụ `300/300`) và danh sách biên nhận `SIMULATED` trong RAM (giới hạn 20 biên nhận gần nhất, không lưu blob ảnh).
-
-## Xóa phiên và quyền riêng tư
-
-- Mặc định **Ghi nhớ phiên mô phỏng** ở trạng thái **TẮT** (không ghi `localStorage`).
-- Khi bật ghi nhớ, ứng dụng chỉ lưu cờ bật/tắt, persona giả, thời điểm hết hạn giả và tùy chọn UI (`inspectorOpen`, `activeTab`, `ratingMode`). **Không bao giờ lưu nội dung bài viết hoặc ảnh.**
-- Trong tab **Lịch sử**, có thể dùng **Giả lập hết hạn**, **Đăng xuất**, hoặc **Xóa phiên** (xóa sạch phiên giả và lịch sử biên nhận RAM).
+Tài liệu riêng cho [Lab cục bộ](docs/lab-only.md). Không phát hành thư mục Lab.
 
 ## Kiểm thử Scanner trên điện thoại qua HTTPS
 

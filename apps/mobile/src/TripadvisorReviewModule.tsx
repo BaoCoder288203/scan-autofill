@@ -33,7 +33,6 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 import WebView, { type WebViewMessageEvent } from 'react-native-webview';
 import {
-  ALLOWED_TRIPADVISOR_HOSTS,
   parseTripadvisorQrUrl,
   type ParsedHotelQr,
 } from '@scan-core/parser';
@@ -70,136 +69,45 @@ const TypedWebView = WebView as unknown as ComponentType<{
 // Constants & Verbatim Copy (Sections 01-04 & Parts B-C)
 // ---------------------------------------------------------------------------
 
-export const COMMITMENT_VERSION = 'tripadvisor-hotel-v2-2026';
-
-export const TRIPADVISOR_HOTEL_COMMITMENT =
-  'Tôi chứng nhận rằng đánh giá này được dựa trên trải nghiệm riêng của tôi và là ý kiến chân thực của tôi về khách sạn này và rằng tôi không có mối quan hệ cá nhân hay kinh doanh nào với cơ sở này và không được cơ sở này tặng bất kỳ khoản khuyến khích hay thanh toán nào để viết đánh giá này. Tôi hiểu rằng Tripadvisor có chính sách không khoan nhượng đối với đánh giá giả mạo.';
-
-export const POPUP_USED_TITLE = 'Mã QR đã được sử dụng';
-export const POPUP_USED_BODY =
-  'Mã QR này đã được sử dụng trước đó. Vui lòng đăng nhập bằng tài khoản khác hoặc quét mã QR mới để tiếp tục.';
-
-export const MSG_CHECKING_SESSION = 'Đang kiểm tra phiên Tripadvisor…';
-export const MSG_CHECKING_QR = 'Đang kiểm tra mã QR…';
-export const MSG_RECHECKING = 'Đang kiểm tra lại…';
-export const MSG_SUBMITTING = 'Đang gửi đánh giá…';
-export const MSG_LOGGING_OUT = 'Đang đăng xuất Tripadvisor…';
-export const MSG_EXTERNAL_AUTH_UNVERIFIED =
-  'Chưa xác nhận được đăng nhập trong ứng dụng. Vui lòng thử phương thức khác trên Tripadvisor.';
-export const MSG_LOGOUT_UNVERIFIED =
-  'Chưa thể xác nhận đăng xuất trên Tripadvisor. Form đã được khóa để bảo vệ phiên.';
-export const MSG_COMMITMENT_MISMATCH =
-  'Chưa thể xác minh cam kết trên Tripadvisor. Đánh giá chưa được gửi.';
-export const MSG_RECEIVED = 'Tripadvisor đã nhận đánh giá của bạn.';
-export const MSG_RECEIVED_PENDING_MODERATION =
-  'Tripadvisor đã nhận đánh giá của bạn và đang xét duyệt.';
-export const MSG_UNKNOWN_RESULT =
-  'Chưa xác định được kết quả gửi. Hãy kiểm tra tài khoản Tripadvisor trước khi gửi lại.';
-
-export const CHECK_TIMEOUT_MS = 15_000;
-export const MIN_REVIEW_TEXT_LENGTH = 25;
-export const MAX_REVIEW_TITLE_LENGTH = 120;
-export const MAX_LOGIN_RETURN_REDIRECTS = 2;
-
-export const RATING_LABELS: Record<number, string> = {
-  1: 'Rất tệ',
-  2: 'Tệ',
-  3: 'Bình thường',
-  4: 'Tốt',
-  5: 'Tuyệt vời',
-};
-
-export const TRIP_TYPE_OPTIONS = [
-  { value: 'BUSINESS', label: 'Khách công tác' },
-  { value: 'COUPLES', label: 'Cặp đôi' },
-  { value: 'FAMILY', label: 'Gia đình' },
-  { value: 'FRIENDS', label: 'Bạn bè' },
-  { value: 'SOLO', label: 'Một mình' },
-] as const;
-
-export type TripTypeValue = (typeof TRIP_TYPE_OPTIONS)[number]['value'];
-
-export type BlockedCause =
-  | 'CODE_USED'
-  | 'ALREADY_REVIEWED'
-  | 'THANK_YOU_BEFORE_SEND';
-
-export type AuthStatus = 'AUTHENTICATED' | 'UNAUTHENTICATED' | 'AUTH_UNKNOWN';
-
-export type PageClassification =
-  | 'READY'
-  | 'LOGIN_REQUIRED'
-  | 'CAPTCHA_OR_CHALLENGE'
-  | 'AUTH_UNKNOWN'
-  | 'CODE_USED'
-  | 'ALREADY_REVIEWED'
-  | 'THANK_YOU_BEFORE_SEND'
-  | 'RECEIVED'
-  | 'SIGNED_OUT'
-  | 'UNRECOGNIZED';
-
-export interface ReviewDraft {
-  rating: number | null;
-  travelDate: string;
-  tripType: TripTypeValue | null;
-  reviewText: string;
-  reviewTitle: string;
-  attachPhotosInWebView: boolean;
-}
-
-export interface ValidationErrors {
-  rating?: string;
-  travelDate?: string;
-  tripType?: string;
-  reviewText?: string;
-  reviewTitle?: string;
-}
-
-export interface PendingSubmitRecord {
-  submitAttemptId: string;
-  accountKey: string;
-  hotelKey: string;
-  draftFingerprint: string;
-  commitmentFp: string;
-  granted: boolean;
-  clicked: boolean;
-}
-
-export interface DomClassificationInput {
-  url: string;
-  expectedGeoId: string;
-  expectedDetailId: string;
-  bodyText: string;
-  authStatus?: AuthStatus;
-  hasPasswordOrLoginForm: boolean;
-  hasCaptcha: boolean;
-  matchingFormCount: number;
-  hasReviewText: boolean;
-  hasReviewTitle: boolean;
-  hasSubmitButton: boolean;
-  submitDispatched: boolean;
-}
-
-export interface WebViewBridgeMessage {
-  type:
-    | 'PAGE_STATUS'
-    | 'EXTERNAL_AUTH_PAGE'
-    | 'NEEDS_USER_ACTION'
-    | 'SUBMIT_DISPATCHED'
-    | 'ERROR';
-  scanId: string;
-  checkAttemptId: string;
-  submitAttemptId?: string;
-  status?: PageClassification;
-  authStatus?: AuthStatus;
-  origin?: string;
-  pathname?: string;
-  accountId?: string;
-  accountName?: string;
-  field?: string;
-  message?: string;
-  isPendingModeration?: boolean;
-}
+import { reserve, resolveReceipt, unresolved } from './receipt';
+import { buildClassificationScript, buildFillAndSubmitScript } from './webBridge';
+import {
+  TRIPADVISOR_HOTEL_COMMITMENT,
+  POPUP_USED_TITLE,
+  POPUP_USED_BODY,
+  MSG_CHECKING_SESSION,
+  MSG_CHECKING_QR,
+  MSG_RECHECKING,
+  MSG_SUBMITTING,
+  MSG_LOGGING_OUT,
+  MSG_EXTERNAL_AUTH_UNVERIFIED,
+  MSG_LOGOUT_UNVERIFIED,
+  MSG_RECEIVED,
+  MSG_RECEIVED_PENDING_MODERATION,
+  MSG_UNKNOWN_RESULT,
+  CHECK_TIMEOUT_MS,
+  MIN_REVIEW_TEXT_LENGTH,
+  MAX_REVIEW_TITLE_LENGTH,
+  MAX_LOGIN_RETURN_REDIRECTS,
+  RATING_LABELS,
+  TRIP_TYPE_OPTIONS,
+  type BlockedCause,
+  type ReviewDraft,
+  type ValidationErrors,
+  type PendingSubmitRecord,
+  type WebViewBridgeMessage,
+  createEmptyDraft,
+  getRecentTravelMonths,
+  validateReviewDraft,
+  createDraftFingerprint,
+  createCommitmentFingerprint,
+  shouldAcceptBridgeMessage,
+  canDispatchUniqueSubmit,
+  isVerifiedTripadvisorReviewUrl,
+  trustedPage
+} from './reviewFlow';
+export * from './reviewFlow';
+export * from './webBridge';
 
 // ---------------------------------------------------------------------------
 // Fragma UI Crisp Vector Icons & BareArc (react-native-svg, zero emoji)
@@ -534,803 +442,6 @@ function BareArcLoader({
 }
 
 // ---------------------------------------------------------------------------
-// Pure Helpers (Exported for Vitest; single-module architecture)
-// ---------------------------------------------------------------------------
-
-export function normalizeText(input: string): string {
-  return input
-    .normalize('NFC')
-    .replace(/\u00a0/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
-}
-
-export function createEmptyDraft(): ReviewDraft {
-  return {
-    rating: null,
-    travelDate: '',
-    tripType: null,
-    reviewText: '',
-    reviewTitle: '',
-    attachPhotosInWebView: false,
-  };
-}
-
-export function getRecentTravelMonths(
-  referenceDate: Date = new Date(),
-  count = 12
-): Array<{ value: string; label: string }> {
-  const result: Array<{ value: string; label: string }> = [];
-  const year = referenceDate.getFullYear();
-  const month = referenceDate.getMonth();
-  for (let i = 0; i < count; i += 1) {
-    const d = new Date(year, month - i, 1);
-    const yyyy = d.getFullYear();
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    result.push({
-      value: `${yyyy}-${mm}`,
-      label: `Tháng ${d.getMonth() + 1} ${yyyy}`,
-    });
-  }
-  return result;
-}
-
-export function validateReviewDraft(draft: ReviewDraft): ValidationErrors {
-  const errors: ValidationErrors = {};
-  if (!draft.rating || draft.rating < 1 || draft.rating > 5) {
-    errors.rating = 'Vui lòng chọn mức xếp hạng từ 1 đến 5 bong bóng.';
-  }
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(draft.travelDate)) {
-    errors.travelDate = 'Vui lòng chọn tháng và năm lưu trú.';
-  }
-  if (!draft.tripType) {
-    errors.tripType = 'Vui lòng chọn nhóm đi cùng.';
-  }
-  const textLen = draft.reviewText.trim().length;
-  if (textLen < MIN_REVIEW_TEXT_LENGTH) {
-    errors.reviewText = `Nội dung đánh giá cần tối thiểu ${MIN_REVIEW_TEXT_LENGTH} ký tự (hiện tại ${textLen}).`;
-  }
-  if (!draft.reviewTitle.trim()) {
-    errors.reviewTitle = 'Vui lòng nhập tiêu đề đánh giá.';
-  } else if (draft.reviewTitle.length > MAX_REVIEW_TITLE_LENGTH) {
-    errors.reviewTitle = `Tiêu đề tối đa ${MAX_REVIEW_TITLE_LENGTH} ký tự (hiện tại ${draft.reviewTitle.length}).`;
-  }
-  return errors;
-}
-
-export function createDraftFingerprint(draft: ReviewDraft): string {
-  return JSON.stringify({
-    rating: draft.rating,
-    travelDate: draft.travelDate,
-    tripType: draft.tripType,
-    reviewText: draft.reviewText,
-    reviewTitle: draft.reviewTitle,
-    attachPhotosInWebView: draft.attachPhotosInWebView,
-  });
-}
-
-export function createCommitmentFingerprint(params: {
-  draft: ReviewDraft;
-  accountKey: string;
-  hotelKey: string;
-}): string {
-  return [
-    COMMITMENT_VERSION,
-    params.accountKey,
-    params.hotelKey,
-    createDraftFingerprint(params.draft),
-  ].join('::');
-}
-
-export function isVerifiedTripadvisorReviewUrl(
-  rawUrl: string,
-  expectedGeoId: string,
-  expectedDetailId: string
-): boolean {
-  try {
-    const u = new URL(rawUrl);
-    if (u.protocol !== 'https:') return false;
-    if (u.username !== '' || u.password !== '') return false;
-    if (u.port !== '') return false;
-    if (!ALLOWED_TRIPADVISOR_HOSTS.has(u.hostname.toLowerCase())) return false;
-    const match = /^\/UserReviewEdit-g(\d+)-d(\d+)-([A-Za-z0-9_-]+)\.html$/i.exec(
-      u.pathname
-    );
-    if (!match) return false;
-    return match[1] === expectedGeoId && match[2] === expectedDetailId;
-  } catch {
-    return false;
-  }
-}
-
-export function isAuthOrCaptchaUrl(rawUrl: string): boolean {
-  try {
-    const u = new URL(rawUrl);
-    const host = u.hostname.toLowerCase();
-    const path = u.pathname.toLowerCase();
-    if (
-      host.includes('accounts.google.') ||
-      host.includes('appleid.apple.') ||
-      host.includes('facebook.com')
-    ) {
-      return true;
-    }
-    return (
-      path.includes('login') ||
-      path.includes('signin') ||
-      path.includes('registrationcontroller') ||
-      path.includes('auth') ||
-      path.includes('challenge') ||
-      path.includes('captcha')
-    );
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Shared classifier for Check 1, Check 2, and Login verification.
- * Enforces Section 01-02: READY requires verified AUTHENTICATED session,
- * EVEN WHEN Tripadvisor renders a public review form to an unauthenticated guest.
- */
-export function classifyTripadvisorDomSnapshot(
-  input: DomClassificationInput
-): PageClassification {
-  const normBody = normalizeText(input.bodyText);
-
-  // 1. Priority blocked states
-  if (
-    normBody.includes('mã qr này đã được sử dụng') ||
-    normBody.includes('liên kết đã được sử dụng') ||
-    normBody.includes('liên kết này đã hết hạn') ||
-    normBody.includes('link has already been used') ||
-    normBody.includes('qr code has already been used') ||
-    normBody.includes('token already used')
-  ) {
-    return 'CODE_USED';
-  }
-
-  if (
-    normBody.includes('bạn đã đánh giá cơ sở này') ||
-    normBody.includes('bạn đã gửi đánh giá cho khách sạn này') ||
-    normBody.includes('you have already reviewed this') ||
-    normBody.includes('you already reviewed this property') ||
-    normBody.includes('already submitted a review for this')
-  ) {
-    return 'ALREADY_REVIEWED';
-  }
-
-  const hasViThankYou =
-    normBody.includes('cảm ơn bạn đã mang đến cho khách du lịch tin sốt dẻo!') &&
-    normBody.includes('bạn làm rất tốt! đánh giá thêm?');
-  const hasEnThankYou =
-    normBody.includes('thank you for giving travelers the inside scoop!') &&
-    normBody.includes("you're on a roll! review another?");
-  const targetFormAbsent =
-    input.matchingFormCount === 0 &&
-    !input.hasReviewText &&
-    !input.hasReviewTitle &&
-    !input.hasSubmitButton;
-
-  if ((hasViThankYou || hasEnThankYou) && targetFormAbsent) {
-    return input.submitDispatched ? 'RECEIVED' : 'THANK_YOU_BEFORE_SEND';
-  }
-
-  // 2. CAPTCHA / challenge
-  if (input.hasCaptcha) {
-    return 'CAPTCHA_OR_CHALLENGE';
-  }
-
-  // 3. Mandatory Session Verification BEFORE opening form (Section 01-02)
-  const effectiveAuth: AuthStatus =
-    input.authStatus ??
-    (input.hasPasswordOrLoginForm || isAuthOrCaptchaUrl(input.url)
-      ? 'UNAUTHENTICATED'
-      : 'AUTHENTICATED');
-
-  if (
-    effectiveAuth === 'UNAUTHENTICATED' ||
-    input.hasPasswordOrLoginForm ||
-    isAuthOrCaptchaUrl(input.url)
-  ) {
-    return 'LOGIN_REQUIRED';
-  }
-
-  if (effectiveAuth === 'AUTH_UNKNOWN') {
-    return 'AUTH_UNKNOWN';
-  }
-
-  // 4. READY only when AUTHENTICATED + verified URL + exact 1 valid review form
-  const urlOk = isVerifiedTripadvisorReviewUrl(
-    input.url,
-    input.expectedGeoId,
-    input.expectedDetailId
-  );
-  if (
-    urlOk &&
-    input.matchingFormCount === 1 &&
-    input.hasReviewText &&
-    input.hasReviewTitle &&
-    input.hasSubmitButton
-  ) {
-    return 'READY';
-  }
-
-  return 'UNRECOGNIZED';
-}
-
-export function shouldAcceptBridgeMessage(
-  msg: WebViewBridgeMessage,
-  activeScanId: string | null,
-  activeCheckAttemptId: string | null,
-  activeSubmitAttemptId: string | null
-): boolean {
-  if (!activeScanId || msg.scanId !== activeScanId) return false;
-  if (!activeCheckAttemptId || msg.checkAttemptId !== activeCheckAttemptId) {
-    return false;
-  }
-  if (msg.submitAttemptId && activeSubmitAttemptId) {
-    if (msg.submitAttemptId !== activeSubmitAttemptId) return false;
-  }
-  return true;
-}
-
-export function canDispatchUniqueSubmit(params: {
-  dispatchedSet: ReadonlySet<string>;
-  pendingRecord: PendingSubmitRecord | null;
-  submitAttemptId: string;
-  commitmentVerified: boolean;
-  formValid: boolean;
-  sessionAuthenticated?: boolean;
-}): boolean {
-  if (params.sessionAuthenticated === false) return false;
-  if (!params.commitmentVerified || !params.formValid) return false;
-  if (params.dispatchedSet.has(params.submitAttemptId)) return false;
-  if (params.pendingRecord?.clicked) return false;
-  return true;
-}
-
-// ---------------------------------------------------------------------------
-// Injected JavaScript Builders (Safe JSON serialization; zero IdP DOM access)
-// ---------------------------------------------------------------------------
-
-export function buildClassificationScript(params: {
-  scanId: string;
-  checkAttemptId: string;
-  expectedGeoId: string;
-  expectedDetailId: string;
-  submitAttemptId?: string;
-  submitDispatched: boolean;
-  mode?: 'CHECK' | 'WATCH_LOGIN' | 'VERIFY_LOGOUT';
-  autoClickSignIn?: boolean;
-  triggerSignOut?: boolean;
-}): string {
-  const payloadJson = JSON.stringify(params);
-  return `
-(function() {
-  var cfg = ${payloadJson};
-  function post(data) {
-    if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
-      window.ReactNativeWebView.postMessage(JSON.stringify(data));
-    }
-  }
-  var host = (window.location.hostname || '').toLowerCase();
-  var isTaHost = host === 'www.tripadvisor.com.vn' || host === 'www.tripadvisor.com';
-  if (!isTaHost) {
-    // Section 02.4: Never inspect DOM, inputs, or callback params on external IdP domains
-    post({
-      type: 'EXTERNAL_AUTH_PAGE',
-      scanId: cfg.scanId,
-      checkAttemptId: cfg.checkAttemptId,
-      submitAttemptId: cfg.submitAttemptId,
-      origin: window.location.origin
-    });
-    return;
-  }
-
-  function norm(s) {
-    return (s || '').normalize('NFC').replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ').trim().toLowerCase();
-  }
-  function isVisible(el) {
-    if (!el) return false;
-    var r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
-  }
-  function findMatchingForms() {
-    var forms = Array.prototype.slice.call(document.querySelectorAll('form'));
-    return forms.filter(function(f) {
-      return Boolean(
-        f.querySelector('textarea#review-text[data-automation="reviewFormReviewInput"]') &&
-        f.querySelector('input#review-title') &&
-        f.querySelector('button[type="submit"][data-automation="submit"]')
-      );
-    });
-  }
-  function detectSessionSignals() {
-    var pathname = window.location.pathname || '';
-    var hasLoginModalOrForm = Boolean(
-      document.querySelector(
-        'input[type="password"], iframe[src*="RegistrationController"], iframe[src*="SignIn"], form[action*="SignIn"], form[action*="login"]'
-      )
-    );
-    var signInControl = null;
-    var signInCandidates = document.querySelectorAll(
-      'header a, header button, nav a, nav button, a[href*="RegistrationController"], a[href*="SignIn"], button[data-automation*="sign"], [data-test-target*="signin"]'
-    );
-    for (var i = 0; i < signInCandidates.length; i++) {
-      var el = signInCandidates[i];
-      var href = (el.getAttribute('href') || '').toLowerCase();
-      var txt = norm(el.innerText || el.textContent || el.getAttribute('aria-label') || '');
-      if (
-        href.indexOf('signin') !== -1 ||
-        (href.indexOf('registrationcontroller') !== -1 && href.indexOf('sign_out') === -1) ||
-        txt === 'đăng nhập' ||
-        txt === 'sign in' ||
-        txt === 'đăng nhập / đăng ký'
-      ) {
-        signInControl = el;
-        break;
-      }
-    }
-
-    var profileLink = document.querySelector(
-      'a[href*="/Profile/"], a[href*="/MemberProfile"], [data-automation="profile-name"], [data-test-target*="user-profile"], [data-automation*="member"], a[href*="SignOut"], a[href*="sign_out"], button[aria-label*="Hồ sơ"], button[aria-label*="Profile"], a[aria-label*="Hồ sơ"], a[aria-label*="Profile"], button[aria-label*="Tài khoản"], button[aria-label*="Account"]'
-    );
-
-    var accountId = '';
-    var accountName = '';
-    var profAnchor = document.querySelector('a[href*="/Profile/"]');
-    if (profAnchor) {
-      var pm = /\\/Profile\\/([A-Za-z0-9_.-]+)/.exec(profAnchor.getAttribute('href') || '');
-      if (pm && pm[1]) accountId = pm[1];
-    }
-    var nameNode = document.querySelector('[data-automation="profile-name"], [data-test-target*="user-profile"], .memberName');
-    if (nameNode) {
-      var rawName = (nameNode.textContent || '').trim().slice(0, 48);
-      var normName = norm(rawName);
-      if (rawName && normName !== 'hồ sơ' && normName !== 'profile' && normName !== 'tài khoản' && normName !== 'account') {
-        accountName = rawName;
-      }
-    }
-    if (!accountId && accountName) {
-      accountId = norm(accountName);
-    }
-
-    var signOutControl = null;
-    var allInteractive = document.querySelectorAll('a, button');
-    for (var k = 0; k < allInteractive.length; k++) {
-      var node = allInteractive[k];
-      var nhref = (node.getAttribute('href') || '').toLowerCase();
-      var ntxt = norm(node.innerText || node.textContent || node.getAttribute('aria-label') || '');
-      if (
-        nhref.indexOf('signout') !== -1 ||
-        nhref.indexOf('sign_out') !== -1 ||
-        ntxt === 'đăng xuất' ||
-        ntxt === 'sign out' ||
-        ntxt === 'log out'
-      ) {
-        signOutControl = node;
-        break;
-      }
-    }
-
-    var menuToggleBtn = document.querySelector(
-      'header button[aria-label*="menu" i], header button[aria-label*="điều hướng" i], nav button[aria-label*="menu" i]'
-    );
-    if (!menuToggleBtn) {
-      var firstHeaderBtn = document.querySelector('header button');
-      if (firstHeaderBtn) {
-        var btxt = norm(firstHeaderBtn.innerText || firstHeaderBtn.textContent || firstHeaderBtn.getAttribute('aria-label') || '');
-        if (btxt.indexOf('app') === -1 && btxt.indexOf('search') === -1 && btxt.indexOf('tìm') === -1) {
-          menuToggleBtn = firstHeaderBtn;
-        }
-      }
-    }
-
-    var onAuthPath = /signin|login/i.test(pathname);
-    var authStatus = 'AUTH_UNKNOWN';
-    if (hasLoginModalOrForm || onAuthPath || (signInControl && !profileLink && !signOutControl)) {
-      authStatus = 'UNAUTHENTICATED';
-    } else if ((profileLink || signOutControl) && !signInControl && !hasLoginModalOrForm) {
-      authStatus = 'AUTHENTICATED';
-    }
-
-    return {
-      authStatus: authStatus,
-      accountId: accountId || (authStatus === 'AUTHENTICATED' ? 'verified-ta-member' : ''),
-      accountName: accountName,
-      signInControl: signInControl,
-      signOutControl: signOutControl,
-      menuToggleBtn: menuToggleBtn,
-      hasLoginModalOrForm: hasLoginModalOrForm
-    };
-  }
-
-  function inspect() {
-    var bodyText = document.body ? (document.body.innerText || document.body.textContent || '') : '';
-    var normBody = norm(bodyText);
-    var matchingForms = findMatchingForms();
-    var hasReviewText = Boolean(document.querySelector('textarea#review-text[data-automation="reviewFormReviewInput"]'));
-    var hasReviewTitle = Boolean(document.querySelector('input#review-title'));
-    var hasSubmitBtn = Boolean(document.querySelector('button[type="submit"][data-automation="submit"]'));
-    var hasCaptcha = Boolean(
-      document.querySelector(
-        'iframe[src*="captcha"], iframe[src*="captcha-delivery"], iframe[src*="datadome"], iframe[src*="turnstile"], iframe[src*="recaptcha"], iframe[src*="hcaptcha"], #cf-turnstile, .g-recaptcha, .h-captcha, [data-sitekey]'
-      )
-    );
-    var pathname = window.location.pathname || '';
-    var pathMatch = /^\\/UserReviewEdit-g(\\d+)-d(\\d+)-/i.exec(pathname);
-    var hostOk = window.location.protocol === 'https:' && isTaHost;
-    var locOk = Boolean(pathMatch && pathMatch[1] === cfg.expectedGeoId && pathMatch[2] === cfg.expectedDetailId);
-
-    var sess = detectSessionSignals();
-
-    // Probe mobile hamburger drawer once if header hides Sign In / Profile inside drawer
-    if (sess.authStatus === 'AUTH_UNKNOWN' && sess.menuToggleBtn && !window.__haMenuProbed && !hasCaptcha) {
-      window.__haMenuProbed = true;
-      window.__haMenuOpenedByProbe = true;
-      try { sess.menuToggleBtn.click(); } catch (e) {}
-    }
-
-    // Trigger real Tripadvisor Sign Out via official on-page control (no 404 /RegistrationController)
-    if ((cfg.mode === 'VERIFY_LOGOUT' || cfg.triggerSignOut) && !window.__haSignedOutOnce) {
-      if (sess.authStatus === 'UNAUTHENTICATED') {
-        window.__haSignedOutOnce = true;
-      } else {
-        if (sess.signOutControl && !window.__haSignOutClicked) {
-          window.__haSignOutClicked = true;
-          try { sess.signOutControl.click(); } catch (e) {}
-        } else if (sess.menuToggleBtn && !window.__haLogoutMenuOpened) {
-          window.__haLogoutMenuOpened = true;
-          try { sess.menuToggleBtn.click(); } catch (e) {}
-        }
-        if (cfg.triggerSignOut) {
-          return 'WAITING_LOGOUT';
-        }
-      }
-    }
-
-    if (cfg.mode === 'VERIFY_LOGOUT') {
-      if (sess.authStatus === 'UNAUTHENTICATED') {
-        post({
-          type: 'PAGE_STATUS',
-          scanId: cfg.scanId,
-          checkAttemptId: cfg.checkAttemptId,
-          status: 'SIGNED_OUT',
-          authStatus: 'UNAUTHENTICATED',
-          origin: window.location.origin,
-          pathname: pathname
-        });
-        return 'SIGNED_OUT';
-      }
-      return 'WAITING_LOGOUT';
-    }
-
-    // Close probed mobile menu cleanly once AUTHENTICATED is confirmed during background check
-    if (sess.authStatus === 'AUTHENTICATED' && window.__haMenuOpenedByProbe && sess.menuToggleBtn && cfg.mode === 'CHECK') {
-      window.__haMenuOpenedByProbe = false;
-      try { sess.menuToggleBtn.click(); } catch (e) {}
-    }
-
-    var status = 'UNRECOGNIZED';
-    if (
-      normBody.indexOf('mã qr này đã được sử dụng') !== -1 ||
-      normBody.indexOf('liên kết đã được sử dụng') !== -1 ||
-      normBody.indexOf('liên kết này đã hết hạn') !== -1 ||
-      normBody.indexOf('link has already been used') !== -1 ||
-      normBody.indexOf('qr code has already been used') !== -1
-    ) {
-      status = 'CODE_USED';
-    } else if (
-      normBody.indexOf('bạn đã đánh giá cơ sở này') !== -1 ||
-      normBody.indexOf('bạn đã gửi đánh giá cho khách sạn này') !== -1 ||
-      normBody.indexOf('you have already reviewed this') !== -1 ||
-      normBody.indexOf('you already reviewed this property') !== -1
-    ) {
-      status = 'ALREADY_REVIEWED';
-    } else {
-      var hasViTy = normBody.indexOf('cảm ơn bạn đã mang đến cho khách du lịch tin sốt dẻo!') !== -1 &&
-                    normBody.indexOf('bạn làm rất tốt! đánh giá thêm?') !== -1;
-      var hasEnTy = normBody.indexOf('thank you for giving travelers the inside scoop!') !== -1 &&
-                    normBody.indexOf("you're on a roll! review another?") !== -1;
-      if ((hasViTy || hasEnTy) && matchingForms.length === 0 && !hasReviewText && !hasReviewTitle && !hasSubmitBtn) {
-        status = cfg.submitDispatched ? 'RECEIVED' : 'THANK_YOU_BEFORE_SEND';
-      } else if (hasCaptcha) {
-        status = 'CAPTCHA_OR_CHALLENGE';
-      } else if (sess.authStatus === 'UNAUTHENTICATED') {
-        status = 'LOGIN_REQUIRED';
-        if (cfg.autoClickSignIn && sess.signInControl && !sess.hasLoginModalOrForm && !window.__haSignInClicked) {
-          window.__haSignInClicked = true;
-          try { sess.signInControl.click(); } catch (e) {}
-        }
-      } else if (sess.authStatus === 'AUTH_UNKNOWN') {
-        status = 'AUTH_UNKNOWN';
-      } else if (sess.authStatus === 'AUTHENTICATED' && hostOk && locOk && matchingForms.length === 1 && hasReviewText && hasReviewTitle && hasSubmitBtn) {
-        status = 'READY';
-      } else if (sess.authStatus === 'AUTHENTICATED') {
-        status = 'UNRECOGNIZED';
-      }
-    }
-
-    var isPendingMod = normBody.indexOf('đang xét duyệt') !== -1 || normBody.indexOf('pending review') !== -1;
-    post({
-      type: 'PAGE_STATUS',
-      scanId: cfg.scanId,
-      checkAttemptId: cfg.checkAttemptId,
-      submitAttemptId: cfg.submitAttemptId,
-      status: status,
-      authStatus: sess.authStatus,
-      origin: window.location.origin,
-      pathname: pathname,
-      accountId: sess.accountId,
-      accountName: sess.accountName,
-      isPendingModeration: isPendingMod
-    });
-    return status;
-  }
-
-  if (window.__haObserver) {
-    try { window.__haObserver.disconnect(); } catch (e) {}
-    window.__haObserver = null;
-  }
-
-  var initial = inspect();
-  var keepObserving =
-    initial === 'UNRECOGNIZED' ||
-    initial === 'AUTH_UNKNOWN' ||
-    initial === 'WAITING_LOGOUT' ||
-    (cfg.mode === 'WATCH_LOGIN' && initial === 'LOGIN_REQUIRED');
-
-  if (keepObserving && document.body) {
-    var obs = new MutationObserver(function() {
-      var nextStatus = inspect();
-      var done =
-        nextStatus === 'READY' ||
-        nextStatus === 'CODE_USED' ||
-        nextStatus === 'ALREADY_REVIEWED' ||
-        nextStatus === 'THANK_YOU_BEFORE_SEND' ||
-        nextStatus === 'RECEIVED' ||
-        nextStatus === 'SIGNED_OUT' ||
-        (cfg.mode !== 'WATCH_LOGIN' && nextStatus === 'LOGIN_REQUIRED');
-      if (done) {
-        obs.disconnect();
-        window.__haObserver = null;
-      }
-    });
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true });
-    window.__haObserver = obs;
-  }
-})();
-true;
-`;
-}
-
-export function buildFillAndSubmitScript(params: {
-  scanId: string;
-  checkAttemptId: string;
-  submitAttemptId: string;
-  expectedGeoId: string;
-  expectedDetailId: string;
-  draft: ReviewDraft;
-  commitmentText: string;
-}): string {
-  const payloadJson = JSON.stringify(params);
-  return `
-(function() {
-  var cfg = ${payloadJson};
-  function post(data) {
-    if (window.ReactNativeWebView && window.ReactNativeWebView.postMessage) {
-      window.ReactNativeWebView.postMessage(JSON.stringify(data));
-    }
-  }
-  function norm(s) {
-    return (s || '').normalize('NFC').replace(/\\u00a0/g, ' ').replace(/\\s+/g, ' ').trim().toLowerCase();
-  }
-  function fail(field, message) {
-    post({
-      type: 'ERROR',
-      scanId: cfg.scanId,
-      checkAttemptId: cfg.checkAttemptId,
-      submitAttemptId: cfg.submitAttemptId,
-      field: field,
-      message: message
-    });
-  }
-
-  window.__haSubmitDispatched = window.__haSubmitDispatched || {};
-  if (window.__haSubmitDispatched[cfg.submitAttemptId]) {
-    return;
-  }
-
-  var host = (window.location.hostname || '').toLowerCase();
-  var pathMatch = /^\\/UserReviewEdit-g(\\d+)-d(\\d+)-/i.exec(window.location.pathname || '');
-  var hostOk = window.location.protocol === 'https:' &&
-    (host === 'www.tripadvisor.com.vn' || host === 'www.tripadvisor.com');
-  if (!hostOk || !pathMatch || pathMatch[1] !== cfg.expectedGeoId || pathMatch[2] !== cfg.expectedDetailId) {
-    return fail('url', 'URL hoặc mã khách sạn trên trang không khớp với mã QR đã xác minh.');
-  }
-
-  var forms = Array.prototype.slice.call(document.querySelectorAll('form')).filter(function(f) {
-    return Boolean(
-      f.querySelector('textarea#review-text[data-automation="reviewFormReviewInput"]') &&
-      f.querySelector('input#review-title') &&
-      f.querySelector('button[type="submit"][data-automation="submit"]')
-    );
-  });
-  if (forms.length !== 1) {
-    return fail('form', 'Không tìm thấy duy nhất một form đánh giá hợp lệ trên Tripadvisor.');
-  }
-  var form = forms[0];
-
-  // 1. Rating
-  var ratingRadios = Array.prototype.slice.call(form.querySelectorAll('input[type="radio"][name="traveler-rating"]'));
-  var targetRadio = ratingRadios.find(function(r) { return String(r.value) === String(cfg.draft.rating); });
-  if (!targetRadio) {
-    return fail('rating', 'Không tìm thấy tùy chọn xếp hạng tương ứng.');
-  }
-  if (!targetRadio.checked) {
-    targetRadio.click();
-  }
-  var checkedRadio = form.querySelector('input[type="radio"][name="traveler-rating"]:checked');
-  if (!checkedRadio || String(checkedRadio.value) !== String(cfg.draft.rating)) {
-    return fail('rating', 'Không xác minh được giá trị xếp hạng sau khi chọn.');
-  }
-
-  // 2. TripType
-  var tripBoxes = Array.prototype.slice.call(form.querySelectorAll('input[type="checkbox"][data-automation^="trip-type-"]'));
-  var targetTripBox = tripBoxes.find(function(cb) { return String(cb.value) === String(cfg.draft.tripType); });
-  if (!targetTripBox) {
-    return fail('tripType', 'Không tìm thấy tùy chọn nhóm đi cùng.');
-  }
-  for (var i = 0; i < tripBoxes.length; i++) {
-    var box = tripBoxes[i];
-    var shouldBeChecked = String(box.value) === String(cfg.draft.tripType);
-    if (Boolean(box.checked) !== shouldBeChecked) {
-      box.click();
-    }
-  }
-  var checkedTripBoxes = tripBoxes.filter(function(cb) { return cb.checked; });
-  if (checkedTripBoxes.length !== 1 || String(checkedTripBoxes[0].value) !== String(cfg.draft.tripType)) {
-    return fail('tripType', 'Trạng thái nhóm đi cùng trên trang không khớp.');
-  }
-
-  // 3. ReviewText via native prototype setter
-  var textarea = form.querySelector('textarea#review-text[data-automation="reviewFormReviewInput"]');
-  var taDesc = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
-  if (taDesc && taDesc.set) {
-    taDesc.set.call(textarea, cfg.draft.reviewText);
-  } else {
-    textarea.value = cfg.draft.reviewText;
-  }
-  textarea.dispatchEvent(new Event('input', { bubbles: true }));
-  textarea.dispatchEvent(new Event('change', { bubbles: true }));
-  if (form.querySelector('textarea#review-text[data-automation="reviewFormReviewInput"]').value !== cfg.draft.reviewText) {
-    return fail('reviewText', 'Nội dung đánh giá trên trang không khớp bản nháp.');
-  }
-
-  // 4. ReviewTitle via native prototype setter
-  var titleInput = form.querySelector('input#review-title');
-  var inDesc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
-  if (inDesc && inDesc.set) {
-    inDesc.set.call(titleInput, cfg.draft.reviewTitle);
-  } else {
-    titleInput.value = cfg.draft.reviewTitle;
-  }
-  titleInput.dispatchEvent(new Event('input', { bubbles: true }));
-  titleInput.dispatchEvent(new Event('change', { bubbles: true }));
-  if (form.querySelector('input#review-title').value !== cfg.draft.reviewTitle) {
-    return fail('reviewTitle', 'Tiêu đề đánh giá trên trang không khớp bản nháp.');
-  }
-
-  // 5. TravelDate
-  var dateTrigger = form.querySelector('button[data-automation="travel-date-trigger"]');
-  if (!dateTrigger) {
-    return fail('travelDate', 'Không tìm thấy nút chọn tháng lưu trú.');
-  }
-  var ym = cfg.draft.travelDate.split('-');
-  var targetYear = ym[0];
-  var targetMonthNum = String(parseInt(ym[1], 10));
-  var currentDateLabel = norm(dateTrigger.innerText || dateTrigger.textContent || '');
-  function matchesMonthYear(text) {
-    return text.indexOf(targetYear) !== -1 && (
-      text.indexOf('tháng ' + targetMonthNum) !== -1 ||
-      text.indexOf('thg ' + targetMonthNum) !== -1 ||
-      text.indexOf(ym[1] + '/' + targetYear) !== -1
-    );
-  }
-  if (!matchesMonthYear(currentDateLabel)) {
-    dateTrigger.click();
-    var ctrlId = dateTrigger.getAttribute('aria-controls');
-    var listbox = (ctrlId && document.getElementById(ctrlId)) || document.querySelector('[role="listbox"]');
-    var options = listbox ? Array.prototype.slice.call(listbox.querySelectorAll('[role="option"], button, li')) : [];
-    var matches = options.filter(function(opt) { return matchesMonthYear(norm(opt.innerText || opt.textContent || '')); });
-    if (matches.length !== 1) {
-      post({
-        type: 'NEEDS_USER_ACTION',
-        scanId: cfg.scanId,
-        checkAttemptId: cfg.checkAttemptId,
-        submitAttemptId: cfg.submitAttemptId,
-        field: 'travelDate',
-        message: 'Vui lòng chọn đúng tháng lưu trú trên trang Tripadvisor.'
-      });
-      return;
-    }
-    matches[0].click();
-    if (!matchesMonthYear(norm(dateTrigger.innerText || dateTrigger.textContent || ''))) {
-      return fail('travelDate', 'Không xác minh được tháng lưu trú sau khi chọn.');
-    }
-  }
-
-  // 6. Optional photos via WebView file picker
-  var fileInput = form.querySelector('input[type="file"][multiple]');
-  if (cfg.draft.attachPhotosInWebView && fileInput && (!fileInput.files || fileInput.files.length === 0)) {
-    post({
-      type: 'NEEDS_USER_ACTION',
-      scanId: cfg.scanId,
-      checkAttemptId: cfg.checkAttemptId,
-      submitAttemptId: cfg.submitAttemptId,
-      field: 'photos',
-      message: 'Vui lòng chọn ảnh trực tiếp trên trang Tripadvisor trước khi tiếp tục.'
-    });
-    return;
-  }
-
-  // 7. Commitment verification & click
-  var termsBox = form.querySelector('input[type="checkbox"][value="termsAccepted"]');
-  if (!termsBox) {
-    return fail('termsAccepted', ${JSON.stringify(MSG_COMMITMENT_MISMATCH)});
-  }
-  var termsLabel = termsBox.closest('label') || termsBox.parentElement;
-  var rawLabelText = termsLabel ? (termsLabel.innerText || termsLabel.textContent || '') : '';
-  var cleanedWebTerms = norm(rawLabelText.replace(/tìm hiểu thêm[^]*$/i, '').replace(/learn more[^]*$/i, ''));
-  var expectedTerms = norm(cfg.commitmentText);
-  if (!cleanedWebTerms || cleanedWebTerms.indexOf(expectedTerms) === -1) {
-    return fail('termsAccepted', ${JSON.stringify(MSG_COMMITMENT_MISMATCH)});
-  }
-  if (!termsBox.checked) {
-    termsBox.click();
-  }
-  if (!form.querySelector('input[type="checkbox"][value="termsAccepted"]').checked) {
-    return fail('termsAccepted', ${JSON.stringify(MSG_COMMITMENT_MISMATCH)});
-  }
-
-  // 8. Final validity gate before unique single click
-  var submitBtn = form.querySelector('button[type="submit"][data-automation="submit"]');
-  if (!submitBtn || submitBtn.disabled || submitBtn.getAttribute('aria-disabled') === 'true') {
-    return fail('submit', 'Nút gửi trên Tripadvisor đang bị vô hiệu hóa.');
-  }
-  if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
-    return fail('form', 'Form trên Tripadvisor chưa hợp lệ.');
-  }
-  if (form.querySelector('[aria-invalid="true"]')) {
-    return fail('form', 'Có trường dữ liệu đang báo lỗi (aria-invalid) trên Tripadvisor.');
-  }
-
-  if (!window.__haUserClickBound) {
-    window.__haUserClickBound = true;
-    submitBtn.addEventListener('click', function(ev) {
-      if (window.__haSubmitDispatched[cfg.submitAttemptId] && !ev.__haAuthorized) {
-        ev.preventDefault();
-        ev.stopPropagation();
-      }
-    }, true);
-  }
-
-  window.__haSubmitDispatched[cfg.submitAttemptId] = true;
-  post({
-    type: 'SUBMIT_DISPATCHED',
-    scanId: cfg.scanId,
-    checkAttemptId: cfg.checkAttemptId,
-    submitAttemptId: cfg.submitAttemptId
-  });
-  submitBtn.click();
-})();
-true;
-`;
-}
-
-// ---------------------------------------------------------------------------
 // Fragma UI Single-Module Component (Sections 01-04 & Parts A-D)
 // ---------------------------------------------------------------------------
 
@@ -1372,6 +483,7 @@ function TripadvisorReviewModuleInner() {
   const checkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dispatchedSetRef = useRef<Set<string>>(new Set());
   const pendingRecordRef = useRef<PendingSubmitRecord | null>(null);
+  const manualField = useRef(false);
   const loginReturnCountRef = useRef(0);
   const externalAuthOpenedRef = useRef(false);
   const previousAccountBeforeSwitchRef = useRef<string | null>(null);
@@ -1419,9 +531,12 @@ function TripadvisorReviewModuleInner() {
   const [formErrors, setFormErrors] = useState<ValidationErrors>({});
   const [submitting, setSubmitting] = useState(false);
 
-  const [flowPhase, setFlowPhase] = useState<FlowPhase>('IDLE');
-  const flowPhaseRef = useRef<FlowPhase>(flowPhase);
-  flowPhaseRef.current = flowPhase;
+  const [flowPhase, renderFlowPhase] = useState<FlowPhase>('IDLE');
+  const flowPhaseRef = useRef<FlowPhase>('IDLE');
+  const setFlowPhase = useCallback((phase: FlowPhase) => {
+    flowPhaseRef.current = phase;
+    renderFlowPhase(phase);
+  }, []);
 
   const [blockedCause, setBlockedCause] = useState<BlockedCause | null>(null);
   const [webViewHeaderTitle, setWebViewHeaderTitle] = useState(
@@ -1456,6 +571,15 @@ function TripadvisorReviewModuleInner() {
   );
   const isFormValid = Object.keys(liveValidationErrors).length === 0;
 
+  const showUnknown = useCallback(() => {
+    setCheckingOverlay(null);
+    setSubmitting(false);
+    setCommitmentFingerprint(null);
+    setFlowPhase('IDLE');
+    setFinalResult({ status: 'UNKNOWN', message: MSG_UNKNOWN_RESULT });
+    setScreen('RESULT');
+  }, [setFlowPhase]);
+
   const clearCheckTimer = useCallback(() => {
     if (checkTimerRef.current) {
       clearTimeout(checkTimerRef.current);
@@ -1476,7 +600,7 @@ function TripadvisorReviewModuleInner() {
         setCheckingOverlay(null);
         setSubmitting(false);
 
-        if (flowPhaseRef.current === 'POST_SUBMIT') {
+        if (flowPhaseRef.current === 'POST_SUBMIT' || pendingRecordRef.current?.granted) {
           setFlowPhase('IDLE');
           setFinalResult({
             status: 'UNKNOWN',
@@ -1500,6 +624,9 @@ function TripadvisorReviewModuleInner() {
           return;
         }
 
+        setFlowPhase('IDLE');
+        setScreen('LANDING');
+        checkAttemptIdRef.current = null;
         setErrorBanner({
           title: 'Hết thời gian phản hồi',
           description:
@@ -1508,7 +635,7 @@ function TripadvisorReviewModuleInner() {
         });
       }, CHECK_TIMEOUT_MS);
     },
-    [clearCheckTimer]
+    [setFlowPhase, clearCheckTimer]
   );
 
   // Hardware Back button guard: never allow Back to bypass blocked popup
@@ -1537,6 +664,7 @@ function TripadvisorReviewModuleInner() {
             buildClassificationScript({
               scanId: scanIdRef.current,
               checkAttemptId: nextAttempt,
+              submitAttemptId: submitAttemptIdRef.current ?? undefined,
               expectedGeoId: hotel.geoId,
               expectedDetailId: hotel.detailId,
               submitDispatched: Boolean(pendingRecordRef.current?.clicked),
@@ -1587,6 +715,7 @@ function TripadvisorReviewModuleInner() {
 
   const beginCheck1ForHotel = useCallback(
     (parsedHotel: ParsedHotelQr) => {
+      manualField.current = false;
       const nextScanId = `scan-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const nextAttemptId = `chk1-${Date.now()}`;
       scanIdRef.current = nextScanId;
@@ -1606,12 +735,13 @@ function TripadvisorReviewModuleInner() {
       setTorchOn(false);
       setFlowPhase('CHECK_1');
       // Section 01: Immediately display "Đang kiểm tra phiên Tripadvisor…" without opening FORM
+      setScreen('SCANNING');
       setCheckingOverlay(MSG_CHECKING_SESSION);
       setWebUrl(parsedHotel.canonicalUrl);
       setWebViewKey((k) => k + 1);
       startCheckTimer(nextScanId, nextAttemptId);
     },
-    [startCheckTimer]
+    [setFlowPhase, startCheckTimer]
   );
 
   const handleBarcodeScanned = useCallback(
@@ -1662,7 +792,7 @@ function TripadvisorReviewModuleInner() {
     setWebUrl(null);
     // Keep persistent WebView cookie store intact for next QR!
     void startCameraScan();
-  }, [clearCheckTimer, startCameraScan]);
+  }, [setFlowPhase, clearCheckTimer, startCameraScan]);
 
   const handleSwitchAccount = useCallback(
     (originBlockedCause: BlockedCause | null = blockedCause) => {
@@ -1674,7 +804,7 @@ function TripadvisorReviewModuleInner() {
         ? accountKey
         : null;
       switchFromBlockedCauseRef.current = originBlockedCause;
-      accountSwitchSignedOutRef.current = !sessionVerified;
+      accountSwitchSignedOutRef.current = false;
 
       const activeScan =
         scanIdRef.current ??
@@ -1692,17 +822,18 @@ function TripadvisorReviewModuleInner() {
       setCheckingOverlay(null);
       setSessionVerified(false);
       setVerifiedAccountName('');
+      if (targetHotel) setHotel(targetHotel);
       setFlowPhase('ACCOUNT_SWITCH');
       setWebViewHeaderTitle('Đổi tài khoản Tripadvisor');
       setScreen('LOGIN_WEBVIEW');
 
       const host = targetHotel?.host ?? 'www.tripadvisor.com.vn';
-      const targetUrl = targetHotel?.canonicalUrl ?? `https://${host}/`;
+      const targetUrl = `https://${host}/`;
       // Load real Tripadvisor page and trigger official on-page Sign Out -> Sign In controls
       setWebUrl(targetUrl);
       setWebViewKey((k) => k + 1);
     },
-    [accountKey, blockedCause, cancelledLoginHotel, clearCheckTimer, hotel, sessionVerified]
+    [setFlowPhase, accountKey, blockedCause, cancelledLoginHotel, clearCheckTimer, hotel, sessionVerified]
   );
 
   const handleLogoutTripadvisor = useCallback(() => {
@@ -1726,16 +857,21 @@ function TripadvisorReviewModuleInner() {
     setCheckingOverlay(MSG_LOGGING_OUT);
 
     const host = hotel?.host ?? 'www.tripadvisor.com.vn';
-    setWebUrl(hotel?.canonicalUrl ?? `https://${host}/`);
+    setWebUrl(`https://${host}/`);
     setWebViewKey((k) => k + 1);
     startCheckTimer(activeScan, nextAttemptId);
-  }, [clearCheckTimer, hotel?.canonicalUrl, hotel?.host, startCheckTimer]);
+  }, [setFlowPhase, clearCheckTimer, hotel?.host, startCheckTimer]);
 
   const handleCancelLoginScreen = useCallback(() => {
     clearCheckTimer();
     setCheckingOverlay(null);
     setSubmitting(false);
 
+    checkAttemptIdRef.current = null;
+    submitAttemptIdRef.current = null;
+    pendingRecordRef.current = null;
+    manualField.current = false;
+    setWebUrl(null);
     // Section 01: If switching account from blocked popup, return to blocked popup!
     if (
       flowPhase === 'ACCOUNT_SWITCH' &&
@@ -1757,7 +893,7 @@ function TripadvisorReviewModuleInner() {
       setCancelledLoginHotel(hotel);
     }
     setScreen('LANDING');
-  }, [clearCheckTimer, flowPhase, hotel]);
+  }, [setFlowPhase, clearCheckTimer, flowPhase, hotel]);
 
   const handleRetryCurrentCheck = useCallback(() => {
     const target = hotel ?? cancelledLoginHotel;
@@ -1766,7 +902,11 @@ function TripadvisorReviewModuleInner() {
   }, [beginCheck1ForHotel, cancelledLoginHotel, hotel]);
 
   const handleSubmitFromApp = useCallback(() => {
-    if (!hotel || submitting) return;
+    if (!hotel || submitting || flowPhaseRef.current !== 'IDLE') return;
+    if (unresolved(accountKey, hotelKey)) {
+      showUnknown();
+      return;
+    }
     const errs = validateReviewDraft(currentDraft);
     setFormErrors(errs);
     if (Object.keys(errs).length > 0) {
@@ -1821,7 +961,9 @@ function TripadvisorReviewModuleInner() {
       startCheckTimer(scanIdRef.current, nextAttemptId);
     }
   }, [
+    setFlowPhase,
     accountKey,
+    showUnknown,
     currentDraft,
     expectedCommitmentFp,
     hotel,
@@ -1833,9 +975,18 @@ function TripadvisorReviewModuleInner() {
   ]);
 
   const handleWebViewLoadEnd = useCallback(
-    (_navUrl?: string) => {
+    (navUrl?: string) => {
+      if (navUrl && !trustedPage(navUrl)) {
+        if (flowPhaseRef.current !== 'IDLE' && flowPhaseRef.current !== 'INSPECT_ONLY' && !pendingRecordRef.current?.granted) {
+          clearCheckTimer();
+          setCheckingOverlay(null);
+          setScreen('LOGIN_WEBVIEW');
+        }
+        return;
+      }
       if (!scanIdRef.current || !checkAttemptIdRef.current) return;
-      if (flowPhase === 'IDLE' || flowPhase === 'INSPECT_ONLY') return;
+      if (flowPhaseRef.current === 'IDLE' || flowPhaseRef.current === 'INSPECT_ONLY') return;
+      if (pendingRecordRef.current?.granted && !pendingRecordRef.current.clicked) return;
 
       const mode =
         flowPhase === 'LOGGING_OUT'
@@ -1851,6 +1002,7 @@ function TripadvisorReviewModuleInner() {
         expectedDetailId: hotel?.detailId ?? '',
         submitAttemptId: submitAttemptIdRef.current ?? undefined,
         submitDispatched: Boolean(pendingRecordRef.current?.clicked),
+        accountId: pendingRecordRef.current?.accountKey,
         mode,
         autoClickSignIn: mode === 'WATCH_LOGIN' || flowPhase === 'CHECK_1',
         triggerSignOut:
@@ -1858,11 +1010,13 @@ function TripadvisorReviewModuleInner() {
       });
       webViewRef.current?.injectJavaScript(script);
     },
-    [flowPhase, hotel?.detailId, hotel?.geoId]
+    [clearCheckTimer, flowPhase, hotel?.detailId, hotel?.geoId]
   );
 
   const handleWebViewMessage = useCallback(
     (event: WebViewMessageEvent) => {
+      const phase = flowPhaseRef.current;
+      if (phase === 'IDLE' || phase === 'INSPECT_ONLY' || !trustedPage(event.nativeEvent.url)) return;
       let msg: WebViewBridgeMessage;
       try {
         msg = JSON.parse(event.nativeEvent.data) as WebViewBridgeMessage;
@@ -1881,6 +1035,16 @@ function TripadvisorReviewModuleInner() {
         return;
       }
 
+      const pending = pendingRecordRef.current;
+      if (msg.origin !== new URL(event.nativeEvent.url).origin) return;
+      if (msg.type === 'PAGE_STATUS' && msg.status === 'READY' &&
+        msg.pathname !== new URL(event.nativeEvent.url).pathname) return;
+      if (pending?.clicked && msg.status !== 'RECEIVED') return;
+      if (pending?.granted && !pending.clicked && msg.type === 'PAGE_STATUS') return;
+      if (msg.type !== 'PAGE_STATUS' && msg.type !== 'EXTERNAL_AUTH_PAGE' && !pending?.granted) return;
+      if (msg.status === 'READY' && (!hotel || !isVerifiedTripadvisorReviewUrl(
+        event.nativeEvent.url,hotel.geoId,hotel.detailId
+      ))) return;
       // External IdP page loaded inside WebView (Google/Apple/Facebook): pause check timer
       if (msg.type === 'EXTERNAL_AUTH_PAGE') {
         clearCheckTimer();
@@ -1893,9 +1057,10 @@ function TripadvisorReviewModuleInner() {
         const status = msg.status;
 
         // 0. Verified Logout completion
-        if (status === 'SIGNED_OUT' && flowPhase === 'LOGGING_OUT') {
+        if (status === 'SIGNED_OUT' && phase === 'LOGGING_OUT') {
           clearCheckTimer();
           setCheckingOverlay(null);
+          setDraftStore({});
           setSessionVerified(false);
           setAccountKey('unverified-session');
           setVerifiedAccountName('');
@@ -1919,7 +1084,7 @@ function TripadvisorReviewModuleInner() {
           setCommitmentFingerprint(null);
           switchFromBlockedCauseRef.current = null;
           setFlowPhase('IDLE');
-          if (msg.authStatus === 'AUTHENTICATED') {
+          if (msg.authStatus === 'AUTHENTICATED' && msg.accountId) {
             setSessionVerified(true);
             if (msg.accountId) setAccountKey(msg.accountId);
             setVerifiedAccountName(msg.accountName ?? '');
@@ -1939,6 +1104,7 @@ function TripadvisorReviewModuleInner() {
             setSessionVerified(false);
             if (flowPhase === 'ACCOUNT_SWITCH') {
               accountSwitchSignedOutRef.current = true;
+              setDraftStore({});
             }
           }
 
@@ -1952,7 +1118,7 @@ function TripadvisorReviewModuleInner() {
           }
 
           // Guard against infinite redirect loops back to login after returning
-          if (loginReturnCountRef.current > MAX_LOGIN_RETURN_REDIRECTS) {
+          if (status === 'LOGIN_REQUIRED' && loginReturnCountRef.current >= MAX_LOGIN_RETURN_REDIRECTS) {
             setFlowPhase('IDLE');
             setSubmitting(false);
             setScreen('LANDING');
@@ -1974,7 +1140,7 @@ function TripadvisorReviewModuleInner() {
                 : 'Đăng nhập Tripadvisor'
           );
 
-          if (flowPhase !== 'ACCOUNT_SWITCH') {
+          if (flowPhase !== 'ACCOUNT_SWITCH' && flowPhase !== 'LOGGING_OUT') {
             setFlowPhase('WAITING_LOGIN');
           }
           setScreen('LOGIN_WEBVIEW');
@@ -1983,10 +1149,11 @@ function TripadvisorReviewModuleInner() {
 
         // 3. AUTH_UNKNOWN -> Section 02.3 & 02.7: show real Tripadvisor page so user can sign in or re-check
         if (status === 'AUTH_UNKNOWN') {
+          setSessionVerified(false);
           clearCheckTimer();
           setCheckingOverlay(null);
           setWebViewHeaderTitle('Đăng nhập Tripadvisor');
-          if (flowPhase !== 'ACCOUNT_SWITCH') {
+          if (flowPhase !== 'ACCOUNT_SWITCH' && flowPhase !== 'LOGGING_OUT') {
             setFlowPhase('WAITING_LOGIN');
           }
           setScreen('LOGIN_WEBVIEW');
@@ -2007,6 +1174,7 @@ function TripadvisorReviewModuleInner() {
             setScreen('RESULT');
             return;
           }
+          resolveReceipt(pendingRecordRef.current.accountKey, pendingRecordRef.current.hotelKey);
           setDraftStore((prev) => {
             const next = { ...prev };
             delete next[draftKey];
@@ -2021,6 +1189,7 @@ function TripadvisorReviewModuleInner() {
               : MSG_RECEIVED,
           });
           setScreen('RESULT');
+          setWebUrl(null);
           return;
         }
 
@@ -2033,19 +1202,26 @@ function TripadvisorReviewModuleInner() {
             // Still signing out of previous account; wait for UNAUTHENTICATED first
             return;
           }
-          const resolvedAcct = msg.accountId || 'verified-ta-member';
+          if (!msg.accountId) return;
+          const resolvedAcct = msg.accountId;
           const prevBeforeSwitch = previousAccountBeforeSwitchRef.current;
 
           setSessionVerified(true);
           setAccountKey(resolvedAcct);
           setVerifiedAccountName(msg.accountName ?? '');
 
+          if (flowPhase === 'ACCOUNT_SWITCH' && !hotel) {
+            clearCheckTimer();
+            setFlowPhase('IDLE');
+            setScreen('LANDING');
+            setWebUrl(null);
+            return;
+          }
           // Section 03: If switching account returned to the exact same previous account while blocked
           if (
             flowPhase === 'ACCOUNT_SWITCH' &&
             prevBeforeSwitch &&
             resolvedAcct === prevBeforeSwitch &&
-            resolvedAcct !== 'verified-ta-member' &&
             switchFromBlockedCauseRef.current
           ) {
             const cause = switchFromBlockedCauseRef.current;
@@ -2061,6 +1237,9 @@ function TripadvisorReviewModuleInner() {
 
           // Section 01-02: Logged in, but Tripadvisor redirected to homepage/profile instead of hotel review URL
           if (status === 'UNRECOGNIZED' && hotel) {
+            if (scanIdRef.current && checkAttemptIdRef.current) {
+              startCheckTimer(scanIdRef.current, checkAttemptIdRef.current);
+            }
             const onTargetPath = msg.pathname
               ? new RegExp(
                   `^/UserReviewEdit-g${hotel.geoId}-d${hotel.detailId}-`,
@@ -2159,7 +1338,13 @@ function TripadvisorReviewModuleInner() {
                 return;
               }
 
+              if (!reserve(resolvedAcct, pendingRecordRef.current.hotelKey)) {
+                showUnknown();
+                return;
+              }
               pendingRecordRef.current.granted = true;
+              manualField.current = false;
+              startCheckTimer(msg.scanId, msg.checkAttemptId);
               setFlowPhase('CHECK_2');
               setCheckingOverlay(MSG_SUBMITTING);
               if (screen === 'LOGIN_WEBVIEW') {
@@ -2172,12 +1357,17 @@ function TripadvisorReviewModuleInner() {
                 expectedGeoId: hotel.geoId,
                 expectedDetailId: hotel.detailId,
                 draft: currentDraft,
+                accountId: resolvedAcct,
                 commitmentText: TRIPADVISOR_HOTEL_COMMITMENT,
               });
               webViewRef.current?.injectJavaScript(injectFill);
               return;
             }
 
+            if (unresolved(resolvedAcct, hotelKey)) {
+              showUnknown();
+              return;
+            }
             // Check 1 / Login / Account Switch complete -> Auto-close login & open FORM!
             setCheckingOverlay(null);
             setErrorBanner(null);
@@ -2204,7 +1394,13 @@ function TripadvisorReviewModuleInner() {
         return;
       }
 
+      if ((msg.type === 'NEEDS_USER_ACTION' || msg.type === 'ERROR') && pending) {
+        resolveReceipt(pending.accountKey, pending.hotelKey);
+        pending.granted = false;
+      }
       if (msg.type === 'NEEDS_USER_ACTION') {
+        setErrorBanner(null);
+        manualField.current = true;
         clearCheckTimer();
         setCheckingOverlay(null);
         setWebViewHeaderTitle(
@@ -2217,6 +1413,9 @@ function TripadvisorReviewModuleInner() {
       }
 
       if (msg.type === 'ERROR') {
+        if (msg.field === 'session') {setSessionVerified(false); setCommitmentFingerprint(null);}
+        pendingRecordRef.current = null;
+        submitAttemptIdRef.current = null;
         clearCheckTimer();
         setCheckingOverlay(null);
         setSubmitting(false);
@@ -2224,15 +1423,18 @@ function TripadvisorReviewModuleInner() {
         setErrorBanner({
           title: 'Không thể gửi đánh giá',
           description: msg.message || 'Dữ liệu trên Tripadvisor không khớp.',
-          canRetry: false,
+          canRetry: msg.field === 'session',
         });
-        setScreen('FORM');
+        setScreen(msg.field === 'session' ? 'LANDING' : 'FORM');
       }
     },
     [
+      setFlowPhase,
       clearCheckTimer,
       currentDraft,
       draftKey,
+      hotelKey,
+      showUnknown,
       flowPhase,
       hotel,
       isFormValid,
@@ -2242,10 +1444,11 @@ function TripadvisorReviewModuleInner() {
   );
 
   const handleWebViewError = useCallback(() => {
+    if (flowPhaseRef.current === 'IDLE' || flowPhaseRef.current === 'INSPECT_ONLY') return;
     clearCheckTimer();
     setCheckingOverlay(null);
     setSubmitting(false);
-    if (flowPhase === 'POST_SUBMIT') {
+    if (flowPhase === 'POST_SUBMIT' || pendingRecordRef.current?.granted) {
       setFlowPhase('IDLE');
       setFinalResult({
         status: 'UNKNOWN',
@@ -2254,20 +1457,27 @@ function TripadvisorReviewModuleInner() {
       setScreen('RESULT');
       return;
     }
+    setFlowPhase('IDLE');
+    setScreen('LANDING');
     setErrorBanner({
       title: 'Lỗi kết nối Tripadvisor',
       description:
         'Không thể tải trang Tripadvisor. Vui lòng kiểm tra kết nối mạng và thử lại.',
       canRetry: true,
     });
-  }, [clearCheckTimer, flowPhase]);
+  }, [setFlowPhase, clearCheckTimer, flowPhase]);
 
   const handleManualRecheckFromWebView = useCallback(() => {
-    if (!hotel) return;
-    if (pendingRecordRef.current?.clicked) {
-      setFlowPhase('POST_SUBMIT');
-      setCheckingOverlay(MSG_SUBMITTING);
-      setScreen('FORM');
+    if (!hotel || pendingRecordRef.current?.granted) return;
+    if (flowPhaseRef.current === 'ACCOUNT_SWITCH') {
+      handleWebViewLoadEnd();
+      return;
+    }
+    if (manualField.current && scanIdRef.current && checkAttemptIdRef.current) {
+      // Keep the live DOM and selected files when finishing a manual field.
+      setCheckingOverlay(MSG_RECHECKING);
+      startCheckTimer(scanIdRef.current,checkAttemptIdRef.current);
+      handleWebViewLoadEnd();
       return;
     }
     const nextAttempt = `manual-rechk-${Date.now()}`;
@@ -2279,7 +1489,7 @@ function TripadvisorReviewModuleInner() {
     if (scanIdRef.current) {
       startCheckTimer(scanIdRef.current, nextAttempt);
     }
-  }, [hotel, startCheckTimer]);
+  }, [setFlowPhase, handleWebViewLoadEnd, hotel, startCheckTimer]);
 
   // -------------------------------------------------------------------------
   // Render (Fragma UI: LucentHeader + StudioShell + LiquidDock + BareArc)
@@ -2382,6 +1592,10 @@ function TripadvisorReviewModuleInner() {
             </View>
           ) : null}
         </View>
+      ) : null}
+
+      {screen === 'LOGIN_WEBVIEW' && errorBanner ? (
+        <Text accessibilityRole="alert" style={styles.alertBody}>{errorBanner.description}</Text>
       ) : null}
 
       {/* Error Banner */}
@@ -2958,9 +2172,18 @@ function TripadvisorReviewModuleInner() {
                   </Pressable>
                   <Pressable
                     style={[styles.btn, styles.btnSecondary]}
-                    onPress={() => setScreen('FORM')}
+                    onPress={() => {
+                      if (!resolveReceipt(accountKey, hotelKey)) return;
+                      pendingRecordRef.current = null;
+                      submitAttemptIdRef.current = null;
+                      setCommitmentFingerprint(null);
+                      beginCheck1ForHotel(hotel);
+                    }}
                   >
-                    <Text style={styles.btnSecondaryText}>Quay lại</Text>
+                    <Text style={styles.btnSecondaryText}>Đã kiểm tra và chưa gửi bài</Text>
+                  </Pressable>
+                  <Pressable style={[styles.btn, styles.btnSecondary]} onPress={handleRescanNewCode}>
+                    <Text style={styles.btnSecondaryText}>Quét mã mới</Text>
                   </Pressable>
                 </>
               ) : (
@@ -3046,20 +2269,16 @@ function TripadvisorReviewModuleInner() {
             setSupportMultipleWindows={false}
             onShouldStartLoadWithRequest={(req) => {
               const url = req.url || '';
-              if (/^https?:/i.test(url) || url.startsWith('about:')) {
+              if (/^https:/i.test(url) || url === 'about:blank') {
                 return true;
               }
               // External scheme requested by third-party login method (Section 02.5)
+              if (screen !== 'LOGIN_WEBVIEW' || !/^(google|fb|appleid):/i.test(url)) return false;
               externalAuthOpenedRef.current = true;
               Linking.openURL(url).catch(() => {});
               return false;
             }}
             onLoadEnd={(e) => handleWebViewLoadEnd(e.nativeEvent.url)}
-            onNavigationStateChange={(nav) => {
-              if (!nav.loading) {
-                handleWebViewLoadEnd(nav.url);
-              }
-            }}
             onMessage={handleWebViewMessage}
             onError={handleWebViewError}
             onHttpError={(e) => {
@@ -3068,6 +2287,7 @@ function TripadvisorReviewModuleInner() {
               }
             }}
             onContentProcessDidTerminate={() => {
+              if (flowPhaseRef.current === 'IDLE' || flowPhaseRef.current === 'INSPECT_ONLY') return;
               clearCheckTimer();
               setCheckingOverlay(null);
               setSubmitting(false);
